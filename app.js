@@ -15,10 +15,12 @@
   var sid = sget('rtr_sid');
   if (!sid) { sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); sset('rtr_sid', sid); }
   var src = params.get('src') || params.get('utm_source') || '';
+  var ONLINE = document.body.getAttribute('data-form') === 'online';
+  var channel = String(params.get('ch') || (ONLINE ? 'online' : 'shop')).toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30);
 
   function track(ev, extra) {
     if (!API) return;
-    var body = JSON.stringify(Object.assign({ action: 'track', event: ev, sid: sid }, extra || {}));
+    var body = JSON.stringify(Object.assign({ action: 'track', event: ev, sid: sid, channel: channel }, extra || {}));
     try {
       if (navigator.sendBeacon) navigator.sendBeacon(API, new Blob([body], { type: 'text/plain' }));
       else fetch(API, { method: 'POST', body: body, keepalive: true });
@@ -112,7 +114,7 @@
     e.preventDefault();
     var pkgEl = document.querySelector('input[name=pkg]:checked');
     var data = {
-      action: 'lead', sid: sid, src: src,
+      action: 'lead', sid: sid, src: src, form: ONLINE ? 'online' : 'full', channel: channel,
       name: $('name').value.trim(),
       phone: $('phone').value.replace(/\D/g, ''),
       province: $('province').value,
@@ -126,8 +128,8 @@
     };
     if (data.name.length < 2) return showError('กรุณากรอกชื่อ–นามสกุล');
     if (!/^0\d{9}$/.test(data.phone)) return showError('กรุณากรอกเบอร์มือถือ 10 หลัก');
-    if (!data.province) return showError('กรุณาเลือกจังหวัดที่ติดตั้ง');
-    if (!data.package) return showError('กรุณาเลือกแพ็กเกจที่สนใจ');
+    if (!ONLINE && !data.province) return showError('กรุณาเลือกจังหวัดที่ติดตั้ง');
+    if (!ONLINE && !data.package) return showError('กรุณาเลือกแพ็กเกจที่สนใจ');
     if (!data.consent) return showError('กรุณาติ๊กยินยอมให้ติดต่อกลับ');
     if (!API) return showError('ระบบยังไม่พร้อม กรุณาลองใหม่ภายหลัง');
     track('submit');
