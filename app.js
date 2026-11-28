@@ -105,7 +105,11 @@
 
   /* ---------- form ---------- */
   var started = false;
-  $('leadForm').addEventListener('focusin', function () { if (!started) { started = true; track('form_start'); } });
+  $('leadForm').addEventListener('focusin', function () {
+    if (started) return;
+    started = true; track('form_start');
+    if (document.getElementById('shopSearch')) loadShops();
+  });
   $('phone').addEventListener('input', function (e) { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10); });
   function showError(msg) { $('formError').textContent = msg; $('formError').hidden = !msg; if (msg) $('formError').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
   $('leadForm').addEventListener('input', function () { if (!$('formError').hidden) showError(''); });
@@ -134,6 +138,7 @@
     if (!API) return showError('ระบบยังไม่พร้อม กรุณาลองใหม่ภายหลัง');
     track('submit');
     var btn = $('submitBtn'); btn.disabled = true; btn.textContent = 'กำลังส่ง…';
+    showSending();
     fetch(API, { method: 'POST', body: JSON.stringify(data) })
       .then(function (r) { return r.json(); })
       .then(function (j) {
@@ -143,6 +148,7 @@
         showDone(lead);
       })
       .catch(function (err) {
+        $('doneView').hidden = true; $('formView').hidden = false;
         showError(/[ก-๙]/.test(err.message) ? err.message : 'ส่งไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
       })
       .then(function () { btn.disabled = false; btn.textContent = 'ส่งข้อมูล ให้ทรูโทรหาฉัน'; });
@@ -150,6 +156,13 @@
 
   /* ---------- done / countdown ---------- */
   var tick = null, poll = null, lead = null;
+  function showSending() {
+    $('formView').hidden = true; $('doneView').hidden = false; window.scrollTo(0, 0);
+    $('timerBox').hidden = true; $('okIcon').hidden = true;
+    $('doneTitle').textContent = 'กำลังส่งข้อมูล…';
+    $('doneText').textContent = 'ใช้เวลาไม่กี่วินาที กรุณาอย่าปิดหน้านี้';
+    $('leadId').textContent = '…';
+  }
   function now() { return Date.now() + (lead ? lead.skew || 0 : 0); }
 
   function showDone(l) {
