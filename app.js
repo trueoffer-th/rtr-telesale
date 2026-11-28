@@ -5,7 +5,7 @@
   var STORE_KEY = 'rtr_tele_lead_v1';
   var CIRC = 2 * Math.PI * 52;
 
-  function $(id) { return document.getElementById(id) || document.createElement('div'); }
+  function $(id) { var el = document.getElementById(id); if (el) return el; el = document.createElement('div'); el.value = ''; return el; }
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
   function sget(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
   function sset(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
