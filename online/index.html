@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#e4002b">
+<title>สมัครเน็ตบ้านทรู รับข้อเสนอพิเศษ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css?v=3">
+</head>
+<body data-form="online">
+<main class="wrap">
+
+  <section id="formView">
+    <header class="hero">
+      <div class="brand">true</div>
+      <h1 id="headline">สมัครเน็ตบ้านทรู รับข้อเสนอพิเศษ</h1>
+      <p class="sub"><span class="clock-badge">30 นาที</span> <span id="subhead">กรอกข้อมูลสั้น ๆ เจ้าหน้าที่ทรูโทรกลับภายใน 30 นาที</span></p>
+      <p class="hours" id="hoursNote"></p>
+    </header>
+
+    <form id="leadForm" novalidate autocomplete="on">
+      <label class="field">
+        <span>ชื่อ–นามสกุล</span>
+        <input id="name" name="name" type="text" autocomplete="name" maxlength="80" required>
+      </label>
+      <label class="field">
+        <span>เบอร์มือถือ</span>
+        <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="12" placeholder="08x-xxx-xxxx" required>
+      </label>
+
+      <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+
+      <label class="consent">
+        <input id="consent" type="checkbox">
+        <span>ยินยอมให้ทรูและบริษัทในเครือ ใช้ชื่อและเบอร์โทรนี้ เพื่อติดต่อกลับเรื่องบริการที่สนใจ <a id="privacyLink" href="#" target="_blank" rel="noopener" hidden>นโยบายความเป็นส่วนตัว</a></span>
+      </label>
+
+      <p id="formError" class="error" role="alert" hidden></p>
+      <button id="submitBtn" type="submit" class="cta">ส่งข้อมูล ให้ทรูโทรหาฉัน</button>
+    </form>
+  </section>
+
+  <section id="doneView" hidden>
+    <div class="card done">
+      <div id="timerBox" class="timer" hidden>
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="track" cx="60" cy="60" r="52"/>
+          <circle id="ring" class="ring" cx="60" cy="60" r="52"/>
+        </svg>
+        <div class="time"><b id="mmss">30:00</b><small>นาที</small></div>
+      </div>
+      <div id="okIcon" class="ok-icon" hidden>✓</div>
+
+      <h2 id="doneTitle">เซลทรูจะโทรหาคุณภายใน</h2>
+      <p id="doneText" class="done-text">เตรียมรับสายได้เลย</p>
+      <p class="lead-id">เลขที่คำขอ <b id="leadId">-</b></p>
+      <p class="small">กรุณารอรับสายจากเจ้าหน้าที่ทรู</p>
+    </div>
+    <button type="button" id="newLead" class="link">กรอกข้อมูลใหม่</button>
+  </section>
+
+  <footer class="foot">© True Corporation</footer>
+</main>
+<script src="../config.js?v=3"></script>
+<script src="../app.js?v=3"></script>
+</body>
+</html>
