@@ -12,11 +12,12 @@
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="../styles.css?v=5">
+<link rel="stylesheet" href="../styles.css?v=6">
 </head>
 <body data-form="online">
 <main class="wrap">
 
+  <!-- ===== ฟอร์ม ===== -->
   <section id="formView">
     <header class="hero">
       <div class="brand">true</div>
@@ -24,6 +25,8 @@
       <p class="sub"><span class="clock-badge">30 นาที</span> <span id="subhead">กรอกข้อมูลสั้น ๆ เจ้าหน้าที่ทรูโทรกลับภายใน 30 นาที</span></p>
       <p class="hours" id="hoursNote"></p>
     </header>
+
+    <img id="promo" class="promo" alt="" hidden>
 
     <form id="leadForm" novalidate autocomplete="on">
       <label class="field">
@@ -34,6 +37,23 @@
         <span>เบอร์มือถือ</span>
         <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="12" placeholder="08x-xxx-xxxx" required>
       </label>
+      <label class="field">
+        <span>จังหวัดที่ติดตั้ง</span>
+        <select id="province" required><option value="">เลือกจังหวัด</option></select>
+      </label>
+
+      <div class="field shop">
+        <span>ร้านที่แนะนำ</span>
+        <div id="shopPicked" class="picked" hidden>
+          <div><strong id="shopPickedName"></strong><small id="shopPickedMeta"></small></div>
+          <button type="button" id="shopClear" aria-label="เปลี่ยนร้าน">เปลี่ยน</button>
+        </div>
+        <div id="shopSearchBox">
+          <input id="shopSearch" type="search" maxlength="60" placeholder="พิมพ์ชื่อร้าน หรือรหัส 4 หลัก" autocomplete="off" enterkeyhint="search">
+          <ul id="shopResults" class="results" hidden></ul>
+          <small class="hint">พิมพ์บางส่วนของชื่อร้านแล้วแตะเลือกจากรายการ</small>
+        </div>
+      </div>
 
       <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
 
@@ -47,6 +67,7 @@
     </form>
   </section>
 
+  <!-- ===== หลังส่ง ===== -->
   <section id="doneView" hidden>
     <div class="card done">
       <div id="timerBox" class="timer" hidden>
@@ -68,7 +89,7 @@
 
   <footer class="foot">© True Corporation</footer>
 </main>
-<script src="../config.js?v=5"></script>
-<script src="../app.js?v=5"></script>
+<script src="../config.js?v=6"></script>
+<script src="../app.js?v=6"></script>
 </body>
 </html>
