@@ -34,72 +34,67 @@
   if (CFG.PROMO_IMG) { $('promo').src = CFG.PROMO_IMG; $('promo').hidden = false; }
   if (CFG.PRIVACY_URL) { $('privacyLink').href = CFG.PRIVACY_URL; $('privacyLink').hidden = false; }
   (CFG.PROVINCES || []).forEach(function (p) { var o = document.createElement('option'); o.value = o.textContent = p; $('province').appendChild(o); });
-  (CFG.CALL_TIMES || []).forEach(function (t) { var o = document.createElement('option'); o.value = o.textContent = t; $('callTime').appendChild(o); });
-  $('packages').innerHTML = (CFG.PACKAGES || []).map(function (p, i) {
-    return '<label class="choice"><input type="radio" name="pkg" value="' + esc(p) + '"' + (i === 0 ? '' : '') + '><span>' + esc(p) + '</span></label>';
-  }).join('');
 
-  /* ---------- shop search ---------- */
-  var shops = null, shopLoading = null, picked = null, shopText = '';
-  function loadShops() {
-    if (shops) return Promise.resolve(shops);
-    if (shopLoading) return shopLoading;
-    if (!API) { shops = []; return Promise.resolve(shops); }
-    shopLoading = fetch(API + '?action=shops').then(function (r) { return r.json(); })
-      .then(function (j) { shops = (j && j.shops) || []; return shops; })
-      .catch(function () { shops = []; return shops; });
-    return shopLoading;
+
+  /* ---------- shop search: รายชื่อร้านเป็นไฟล์ shops.json บน GitHub Pages (โหลดครั้งเดียวตอนเปิดหน้า ค้นในเครื่อง) ---------- */
+  var BASE = (document.currentScript && document.currentScript.src || location.href).replace(/[^\/]*(\?.*)?$/, '');
+  var SHOPS = null, picked = null;
+  function norm(t) { return String(t || '').toLowerCase().replace(/[\s.\-_'"()]/g, ''); }
+  function fromApi() { // สำรอง: ถ้าไม่มีไฟล์ shops.json ดึงจากระบบแทน (ช้ากว่า ~2 วิ)
+    return fetch(API + '?action=shops').then(function (r) { return r.json(); }).then(function (j) {
+      var p = [], idx = {};
+      return { p: p, s: (j.shops || []).map(function (r) { if (!(r[3] in idx)) { idx[r[3]] = p.length; p.push(r[3]); } return [r[0], r[1], r[2], idx[r[3]]]; }) };
+    });
   }
+  var shopsReady = fetch(BASE + 'shops.json?v=1').then(function (r) { if (!r.ok) throw new Error('no file'); return r.json(); }).catch(fromApi).then(function (j) {
+    SHOPS = (j.s || []).map(function (r) { return { c: r[0], n: r[1], d: r[2], p: j.p[r[3]] || '', k: norm(r[1]) }; });
+    var q = $('shopSearch').value; if (q && document.activeElement === $('shopSearch')) renderResults(q);
+    return SHOPS;
+  }).catch(function () { SHOPS = []; return SHOPS; });
+
+  function shopMeta(s) { return [s.d, s.p].filter(Boolean).join(' · ') + ' · รหัส ' + s.c; }
   function pickShop(s) {
-    picked = s; shopText = '';
-    $('shopPickedName').textContent = s[1];
-    $('shopPickedMeta').textContent = [s[2], s[3]].filter(Boolean).join(' · ') + ' · รหัส ' + s[0];
+    picked = s;
+    $('shopPickedName').textContent = s.n;
+    $('shopPickedMeta').textContent = shopMeta(s);
     $('shopPicked').hidden = false; $('shopSearchBox').hidden = true; $('shopResults').hidden = true;
-    track('shop_pick', { shop: s[0] });
-  }
-  function pickText(t) {
-    picked = null; shopText = t;
-    $('shopPickedName').textContent = t;
-    $('shopPickedMeta').textContent = 'ไม่พบในรายชื่อ ใช้ชื่อที่พิมพ์';
-    $('shopPicked').hidden = false; $('shopSearchBox').hidden = true; $('shopResults').hidden = true;
+    var sel = $('province'); if (sel && !sel.value && s.p) sel.value = s.p;
+    if (!$('formError').hidden) showError('');
+    track('shop_pick', { shop: s.c });
   }
   $('shopClear').addEventListener('click', function () {
-    picked = null; shopText = '';
+    picked = null;
     $('shopPicked').hidden = true; $('shopSearchBox').hidden = false;
     $('shopSearch').value = ''; $('shopSearch').focus();
   });
   var lastResults = [];
-  function renderResults(q) {
-    q = q.trim();
-    var box = $('shopResults');
+  function renderResults(raw) {
+    var box = $('shopResults'), q = norm(raw);
     if (!q) { box.hidden = true; return; }
-    var digits = /^\d+$/.test(q), ql = q.toLowerCase();
-    lastResults = (shops || []).filter(function (s) {
-      return digits ? s[0].indexOf(q) === 0 : String(s[1]).toLowerCase().indexOf(ql) >= 0;
-    }).slice(0, 8);
-    var html = lastResults.map(function (s, i) {
-      return '<li data-i="' + i + '">' + esc(s[1]) + '<small>' + esc([s[2], s[3]].filter(Boolean).join(' · ')) + ' · รหัส ' + esc(s[0]) + '</small></li>';
-    }).join('');
-    if (!lastResults.length) {
-      html = digits && q.length < 4 ? '<li class="none">พิมพ์รหัสให้ครบ 4 หลัก</li>'
-        : (digits ? '<li class="none">ไม่พบรหัสนี้ ลองพิมพ์ชื่อร้านแทน</li>'
-          : '<li data-text="1">ใช้ชื่อ “' + esc(q) + '”<small>ไม่พบในรายชื่อร้าน</small></li>');
+    if (!SHOPS) { box.innerHTML = '<li class="none">กำลังโหลดรายชื่อร้าน…</li>'; box.hidden = false; return; }
+    var prov = $('province').value, digits = /^\d+$/.test(q), hits = [];
+    for (var i = 0; i < SHOPS.length; i++) {
+      var s = SHOPS[i], at = digits ? (s.c.indexOf(q) === 0 ? 0 : -1) : s.k.indexOf(q);
+      if (at < 0) continue;
+      hits.push({ s: s, r: (prov && s.p !== prov ? 2 : 0) + (at === 0 ? 0 : 1) });
     }
-    box.innerHTML = html; box.hidden = false;
+    hits.sort(function (a, b) { return a.r - b.r || a.s.n.length - b.s.n.length; });
+    lastResults = hits.slice(0, 8).map(function (h) { return h.s; });
+    box.innerHTML = lastResults.length
+      ? lastResults.map(function (s, i) { return '<li data-i="' + i + '">' + esc(s.n) + '<small>' + esc(shopMeta(s)) + '</small></li>'; }).join('')
+      : '<li class="none">' + (digits && q.length < 4 ? 'พิมพ์รหัสให้ครบ 4 หลัก' : 'ไม่พบร้านนี้ ลองพิมพ์ชื่อให้สั้นลง หรือดูชื่อร้านบนป้าย') + '</li>';
+    box.hidden = false;
   }
-  $('shopSearch').addEventListener('focus', loadShops);
-  $('shopSearch').addEventListener('input', function (e) {
-    var q = e.target.value;
-    loadShops().then(function () { if ($('shopSearch').value === q) renderResults(q); });
-  });
+  $('shopSearch').addEventListener('input', function (e) { renderResults(e.target.value); });
+  $('shopSearch').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (lastResults.length === 1) pickShop(lastResults[0]); } });
+  $('province').addEventListener('change', function () { if ($('shopSearch').value) renderResults($('shopSearch').value); });
   $('shopResults').addEventListener('click', function (e) {
-    var li = e.target.closest('li'); if (!li) return;
-    if (li.dataset.text) pickText($('shopSearch').value.trim());
-    else if (li.dataset.i != null) pickShop(lastResults[Number(li.dataset.i)]);
+    var li = e.target.closest('li'); if (!li || li.dataset.i == null) return;
+    pickShop(lastResults[Number(li.dataset.i)]);
   });
   var pre = (params.get('s') || params.get('shop') || '').replace(/\D/g, '');
-  if (pre.length === 4) loadShops().then(function (list) {
-    var hit = list.filter(function (s) { return s[0] === pre; })[0];
+  if (pre.length === 4) shopsReady.then(function (list) {
+    var hit = list.filter(function (s) { return s.c === pre; })[0];
     if (hit) pickShop(hit);
   });
 
@@ -108,7 +103,6 @@
   $('leadForm').addEventListener('focusin', function () {
     if (started) return;
     started = true; track('form_start');
-    if (document.getElementById('shopSearch')) loadShops();
   });
   $('phone').addEventListener('input', function (e) { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10); });
   function showError(msg) { $('formError').textContent = msg; $('formError').hidden = !msg; if (msg) $('formError').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
@@ -116,24 +110,19 @@
 
   $('leadForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    var pkgEl = document.querySelector('input[name=pkg]:checked');
     var data = {
-      action: 'lead', sid: sid, src: src, form: ONLINE ? 'online' : 'full', channel: channel,
+      action: 'lead', sid: sid, src: src, form: 'online', channel: channel,
       name: $('name').value.trim(),
       phone: $('phone').value.replace(/\D/g, ''),
       province: $('province').value,
-      district: $('district').value.trim(),
-      package: pkgEl ? pkgEl.value : '',
-      call_time: $('callTime').value,
-      shop_code: picked ? picked[0] : (/^\d{4}$/.test($('shopSearch').value.trim()) ? $('shopSearch').value.trim() : ''),
-      shop_text: shopText,
+      shop_code: picked ? picked.c : '',
       consent: $('consent').checked,
       website: $('website').value
     };
     if (data.name.length < 2) return showError('กรุณากรอกชื่อ–นามสกุล');
     if (!/^0\d{9}$/.test(data.phone)) return showError('กรุณากรอกเบอร์มือถือ 10 หลัก');
-    if (!ONLINE && !data.province) return showError('กรุณาเลือกจังหวัดที่ติดตั้ง');
-    if (!ONLINE && !data.package) return showError('กรุณาเลือกแพ็กเกจที่สนใจ');
+    if (!data.province) return showError('กรุณาเลือกจังหวัดที่ติดตั้ง');
+    if (!picked) { $('shopSearch').focus(); return showError('กรุณาค้นหาและเลือกร้านที่แนะนำจากรายการ'); }
     if (!data.consent) return showError('กรุณาติ๊กยินยอมให้ติดต่อกลับ');
     if (!API) return showError('ระบบยังไม่พร้อม กรุณาลองใหม่ภายหลัง');
     track('submit');
@@ -235,7 +224,7 @@
 
   $('newLead').addEventListener('click', function () {
     store(STORE_KEY, null); lead = null; clearInterval(tick); clearInterval(poll);
-    $('leadForm').reset(); picked = null; shopText = '';
+    $('leadForm').reset(); picked = null;
     $('shopPicked').hidden = true; $('shopSearchBox').hidden = false;
     $('doneView').hidden = true; $('formView').hidden = false;
   });

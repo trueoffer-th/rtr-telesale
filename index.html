@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
 <main class="wrap">
@@ -37,32 +37,21 @@
         <span>เบอร์มือถือ</span>
         <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="12" placeholder="08x-xxx-xxxx" required>
       </label>
-      <div class="row2">
-        <label class="field">
-          <span>จังหวัดที่ติดตั้ง</span>
-          <select id="province" required><option value="">เลือกจังหวัด</option></select>
-        </label>
-        <label class="field">
-          <span>อำเภอ/เขต</span>
-          <input id="district" type="text" maxlength="60" placeholder="เช่น เมือง">
-        </label>
-      </div>
-
-      <fieldset class="field">
-        <legend>แพ็กเกจที่สนใจ</legend>
-        <div id="packages" class="choices"></div>
-      </fieldset>
+      <label class="field">
+        <span>จังหวัดที่ติดตั้ง</span>
+        <select id="province" required><option value="">เลือกจังหวัด</option></select>
+      </label>
 
       <div class="field shop">
-        <span>ร้านที่แนะนำ <em>(ไม่บังคับ)</em></span>
+        <span>ร้านที่แนะนำ</span>
         <div id="shopPicked" class="picked" hidden>
           <div><strong id="shopPickedName"></strong><small id="shopPickedMeta"></small></div>
-          <button type="button" id="shopClear" aria-label="ลบร้าน">เปลี่ยน</button>
+          <button type="button" id="shopClear" aria-label="เปลี่ยนร้าน">เปลี่ยน</button>
         </div>
         <div id="shopSearchBox">
-          <input id="shopSearch" type="text" maxlength="60" placeholder="พิมพ์รหัส 4 หลัก หรือชื่อร้าน" autocomplete="off">
+          <input id="shopSearch" type="search" maxlength="60" placeholder="พิมพ์ชื่อร้าน หรือรหัส 4 หลัก" autocomplete="off" enterkeyhint="search">
           <ul id="shopResults" class="results" hidden></ul>
-          <small class="hint">รหัสร้านอยู่ใต้ QR บนป้ายที่ร้าน ไม่ทราบก็ข้ามได้เลย</small>
+          <small class="hint">พิมพ์บางส่วนของชื่อร้านแล้วแตะเลือกจากรายการ</small>
         </div>
       </div>
 
@@ -100,7 +89,7 @@
 
   <footer class="foot">© True Corporation</footer>
 </main>
-<script src="config.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
