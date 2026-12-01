@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>RTR Telesale · สร้าง QR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --red:#e2231a; --ink:#1c1c1e; --muted:#6b6b70; --line:#e5e5ea; --bg:#f6f6f8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:'IBM Plex Sans Thai',system-ui,sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:880px; margin:0 auto; padding:28px 18px 60px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 22px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  @media (max-width:720px){ .grid{ grid-template-columns:1fr; } }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px; }
+  label { display:block; font-weight:600; margin:0 0 6px; }
+  .hint { display:block; font-weight:400; color:var(--muted); font-size:13px; margin-top:4px; }
+  input[type=text] { width:100%; font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:10px; }
+  .f { margin-bottom:16px; }
+  .seg { display:flex; gap:8px; flex-wrap:wrap; }
+  .seg label { font-weight:400; border:1px solid var(--line); border-radius:10px; padding:8px 12px; cursor:pointer; margin:0; }
+  .seg input { margin-right:6px; }
+  .link { word-break:break-all; background:var(--bg); border-radius:10px; padding:10px 12px; font-size:14px; }
+  .row { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  button { font:inherit; font-weight:600; border:0; border-radius:10px; padding:10px 16px; cursor:pointer; }
+  .primary { background:var(--red); color:#fff; }
+  .ghost { background:#fff; border:1px solid var(--line); color:var(--ink); }
+  canvas { width:100%; max-width:360px; display:block; margin:0 auto; border:1px solid var(--line); border-radius:12px; }
+  .err { color:var(--red); font-size:14px; min-height:20px; }
+  .center { text-align:center; }
+</style>
+</head>
+<body>
+<main>
+  <h1>สร้าง QR ช่องทาง</h1>
+  <p class="sub">พิมพ์รหัสช่องทางให้ตรงกับแท็บ <b>Channels</b> ในชีท แล้วกดดาวน์โหลด</p>
+  <div class="grid">
+    <section class="card">
+      <div class="f">
+        <label for="code">รหัสช่องทาง
+          <span class="hint">ภาษาอังกฤษตัวเล็ก ตัวเลข หรือ - เท่านั้น ห้ามเว้นวรรค เช่น lotus-app</span></label>
+        <input id="code" type="text" maxlength="30" autocomplete="off" placeholder="เช่น shop2">
+      </div>
+      <div class="f">
+        <label>แบบฟอร์ม</label>
+        <div class="seg">
+          <label><input type="radio" name="t" value="full">ฟอร์มเต็ม (ป้ายลูกตู้)</label>
+          <label><input type="radio" name="t" value="online" checked>ฟอร์มออนไลน์ (ชื่อ + เบอร์)</label>
+        </div>
+        <span class="hint">รหัสที่ขึ้นต้นด้วย shop จะเลือกฟอร์มเต็มให้อัตโนมัติ</span>
+      </div>
+      <div class="f">
+        <label for="label">ข้อความใต้ QR <span class="hint">ไม่บังคับ เช่น ชื่อช่องทาง</span></label>
+        <input id="label" type="text" maxlength="40" placeholder="เช่น ลูกตู้ (สื่อ B)">
+      </div>
+      <label>ลิงก์</label>
+      <div id="link" class="link">–</div>
+      <div class="row">
+        <button id="copy" class="ghost" type="button">คัดลอกลิงก์</button>
+        <button id="open" class="ghost" type="button">เปิดลองดู</button>
+      </div>
+      <p id="err" class="err"></p>
+    </section>
+    <section class="card center">
+      <canvas id="cv" width="1000" height="1120"></canvas>
+      <div class="row" style="justify-content:center">
+        <button id="dl" class="primary" type="button">ดาวน์โหลด PNG</button>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+(function () {
+  var BASE = 'https://trueoffer-th.github.io/rtr-telesale/';
+  var $ = function (id) { return document.getElementById(id); };
+  var q = new URLSearchParams(location.search);
+  var touchedType = false, link = '';
+  if (q.get('ch')) $('code').value = q.get('ch');
+  if (q.get('name')) $('label').value = q.get('name');
+  if (q.get('type')) { touchedType = true; setType(q.get('type') === 'full' ? 'full' : 'online'); }
+
+  function setType(v) { document.querySelector('input[name=t][value=' + v + ']').checked = true; }
+  function type() { return document.querySelector('input[name=t]:checked').value; }
+
+  function draw() {
+    var raw = $('code').value, code = raw.trim().toLowerCase();
+    if (!touchedType) setType(/^shop/.test(code) ? 'full' : 'online');
+    var err = '';
+    if (raw && !/^[a-z0-9_-]+$/.test(code)) err = 'รหัสมีตัวที่ใช้ไม่ได้ (เว้นวรรค ภาษาไทย หรือสัญลักษณ์) ระบบจะอ่านไม่ตรงกับในชีท';
+    $('err').textContent = err;
+    if (!code || err) { link = ''; $('link').textContent = '–'; clear(); return; }
+    link = type() === 'full'
+      ? (code === 'shop' ? BASE : BASE + '?ch=' + encodeURIComponent(code))
+      : BASE + 'online/?ch=' + encodeURIComponent(code);
+    $('link').textContent = link;
+    var qr = qrcode(0, 'M'); qr.addData(link); qr.make();
+    var n = qr.getModuleCount(), cv = $('cv'), ctx = cv.getContext('2d');
+    var label = $('label').value.trim(), size = 1000, quiet = 4, cell = Math.floor(size / (n + quiet * 2));
+    var off = Math.floor((size - cell * n) / 2);
+    cv.height = label ? 1120 : 1000;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = '#000';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (qr.isDark(r, c)) ctx.fillRect(off + c * cell, off + r * cell, cell, cell);
+    if (label) {
+      ctx.fillStyle = '#1c1c1e'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '600 56px "IBM Plex Sans Thai", sans-serif';
+      ctx.fillText(label, size / 2, 1050, size - 80);
+    }
+  }
+  function clear() { var cv = $('cv'), ctx = cv.getContext('2d'); cv.height = 1000; ctx.fillStyle = '#f6f6f8'; ctx.fillRect(0, 0, cv.width, cv.height); }
+
+  $('code').addEventListener('input', draw);
+  $('label').addEventListener('input', draw);
+  document.querySelectorAll('input[name=t]').forEach(function (el) { el.addEventListener('change', function () { touchedType = true; draw(); }); });
+  $('copy').addEventListener('click', function () {
+    if (!link) return;
+    navigator.clipboard.writeText(link).then(function () { $('copy').textContent = 'คัดลอกแล้ว'; setTimeout(function () { $('copy').textContent = 'คัดลอกลิงก์'; }, 1500); });
+  });
+  $('open').addEventListener('click', function () { if (link) window.open(link, '_blank', 'noopener'); });
+  $('dl').addEventListener('click', function () {
+    if (!link) return;
+    var a = document.createElement('a');
+    a.download = 'RTR_QR_' + $('code').value.trim().toLowerCase() + '.png';
+    a.href = $('cv').toDataURL('image/png'); a.click();
+  });
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(draw);
+  draw();
+})();
+</script>
+</body>
+</html>
