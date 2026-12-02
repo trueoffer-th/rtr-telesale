@@ -189,9 +189,10 @@
     $('mmss').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
     $('ring').style.strokeDashoffset = String(CIRC * (1 - Math.min(1, left / total)));
     if (left <= 0) {
-      timer.classList.add('late');
-      title.textContent = 'ขออภัยที่ให้รอ';
-      text.textContent = 'เจ้าหน้าที่จะติดต่อกลับโดยเร็วที่สุด';
+      timer.hidden = true;
+      title.textContent = 'เจ้าหน้าที่กำลังติดต่อกลับ';
+      text.textContent = 'กรุณารอรับสายจากเจ้าหน้าที่ทรู';
+      clearInterval(tick);
     } else {
       timer.classList.remove('late');
       title.textContent = 'เซลทรูจะโทรหาคุณภายใน';
@@ -216,11 +217,12 @@
   }
   function startPoll() {
     clearInterval(poll);
+    if (!CFG.STATUS_POLL) return; // รับเคสใน Teams แล้ว ชีทไม่รู้สถานะทันที → ไม่ต้องเช็กสถานะ (เปิดใหม่ได้ด้วย STATUS_POLL: true ใน config.js)
     if (lead.status !== 'waiting') return;
     poll = setInterval(checkStatus, Math.max(10, CFG.POLL_SEC || 20) * 1000);
     setTimeout(checkStatus, 3000);
   }
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && lead && lead.status === 'waiting') checkStatus(); });
+  document.addEventListener('visibilitychange', function () { if (CFG.STATUS_POLL && !document.hidden && lead && lead.status === 'waiting') checkStatus(); });
 
   $('newLead').addEventListener('click', function () {
     store(STORE_KEY, null); lead = null; clearInterval(tick); clearInterval(poll);
