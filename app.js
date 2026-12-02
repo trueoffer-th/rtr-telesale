@@ -28,10 +28,7 @@
   }
 
   /* ---------- render static parts ---------- */
-  if (CFG.HEADLINE) $('headline').textContent = CFG.HEADLINE;
-  if (CFG.SUBHEAD) $('subhead').textContent = CFG.SUBHEAD;
-  $('hoursNote').textContent = CFG.HOURS_NOTE ? '* ' + CFG.HOURS_NOTE : '';
-  if (CFG.PROMO_IMG) { $('promo').src = CFG.PROMO_IMG; $('promo').hidden = false; }
+  if (CFG.NOTICE) $('notice').innerHTML = CFG.NOTICE.map(esc).join('<br>');
   if (CFG.PRIVACY_URL) { $('privacyLink').href = CFG.PRIVACY_URL; $('privacyLink').hidden = false; }
   (CFG.PROVINCES || []).forEach(function (p) { var o = document.createElement('option'); o.value = o.textContent = p; $('province').appendChild(o); });
 
@@ -104,25 +101,27 @@
     if (started) return;
     started = true; track('form_start');
   });
-  $('phone').addEventListener('input', function (e) { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10); });
+  ['phone', 'phone2'].forEach(function (k) { $(k).addEventListener('input', function (e) { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10); }); });
   function showError(msg) { $('formError').textContent = msg; $('formError').hidden = !msg; if (msg) $('formError').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
   $('leadForm').addEventListener('input', function () { if (!$('formError').hidden) showError(''); });
 
   $('leadForm').addEventListener('submit', function (e) {
     e.preventDefault();
+    var fn = $('fname').value.trim(), ln = $('lname').value.trim(), p2 = $('phone2').value.replace(/\D/g, '');
     var data = {
       action: 'lead', sid: sid, src: src, form: 'online', channel: channel,
-      name: $('name').value.trim(),
+      name: (fn + ' ' + ln).trim() + (p2 ? ' (เบอร์อื่น ' + p2 + ')' : ''),
       phone: $('phone').value.replace(/\D/g, ''),
       province: $('province').value,
       shop_code: picked ? picked.c : '',
       consent: $('consent').checked,
       website: $('website').value
     };
-    if (data.name.length < 2) return showError('กรุณากรอกชื่อ–นามสกุล');
-    if (!/^0\d{9}$/.test(data.phone)) return showError('กรุณากรอกเบอร์มือถือ 10 หลัก');
+    if (!fn) { $('fname').focus(); return showError('กรุณาระบุชื่อ'); }
+    if (!ln) { $('lname').focus(); return showError('กรุณาระบุนามสกุล'); }
+    if (!/^0\d{9}$/.test(data.phone)) { $('phone').focus(); return showError('กรุณาระบุเบอร์โทรศัพท์ 10 หลัก'); }
+    if (p2 && !/^0\d{8,9}$/.test(p2)) { $('phone2').focus(); return showError('เบอร์โทรศัพท์อื่นไม่ถูกต้อง (หรือเว้นว่างไว้)'); }
     if (!data.province) return showError('กรุณาเลือกจังหวัดที่ติดตั้ง');
-    if (!picked) { $('shopSearch').focus(); return showError('กรุณาค้นหาและเลือกร้านที่แนะนำจากรายการ'); }
     if (!data.consent) return showError('กรุณาติ๊กยินยอมให้ติดต่อกลับ');
     if (!API) return showError('ระบบยังไม่พร้อม กรุณาลองใหม่ภายหลัง');
     track('submit');
@@ -140,7 +139,7 @@
         $('doneView').hidden = true; $('formView').hidden = false;
         showError(/[ก-๙]/.test(err.message) ? err.message : 'ส่งไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
       })
-      .then(function () { btn.disabled = false; btn.textContent = 'ส่งข้อมูล ให้ทรูโทรหาฉัน'; });
+      .then(function () { btn.disabled = false; btn.textContent = 'ยืนยัน'; });
   });
 
   /* ---------- done / countdown ---------- */
@@ -195,7 +194,7 @@
       clearInterval(tick);
     } else {
       timer.classList.remove('late');
-      title.textContent = 'เซลทรูจะโทรหาคุณภายใน';
+      title.textContent = 'เจ้าหน้าที่จะโทรหาคุณภายใน';
       text.textContent = 'เตรียมรับสายได้เลย';
     }
   }

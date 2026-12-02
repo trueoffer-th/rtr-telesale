@@ -5,45 +5,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#e4002b">
-<title>สมัครเน็ตบ้านทรู รับข้อเสนอพิเศษ</title>
+<title>ทรูออนไลน์ กรอกข้อมูลเพื่อให้เจ้าหน้าที่ติดต่อกลับ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="styles.css?v=6">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
+<div class="topbar"><span class="tb-logo">true</span></div>
 <main class="wrap">
 
   <!-- ===== ฟอร์ม ===== -->
-  <section id="formView">
-    <header class="hero">
-      <div class="brand">true</div>
-      <h1 id="headline">สมัครเน็ตบ้านทรู รับข้อเสนอพิเศษ</h1>
-      <p class="sub"><span class="clock-badge">30 นาที</span> <span id="subhead">กรอกข้อมูลสั้น ๆ เจ้าหน้าที่ทรูโทรกลับภายใน 30 นาที</span></p>
-      <p class="hours" id="hoursNote"></p>
-    </header>
-
-    <img id="promo" class="promo" alt="" hidden>
+  <section id="formView" class="card">
+    <h1>ขอขอบคุณที่สนใจการให้บริการ</h1>
+    <div class="tol" aria-label="true online"><b>true</b><span>online</span></div>
+    <p class="lead-in">กรอกข้อมูลเพิ่มเติมเพื่อให้เจ้าหน้าที่ติดต่อกลับ</p>
 
     <form id="leadForm" novalidate autocomplete="on">
-      <label class="field">
-        <span>ชื่อ–นามสกุล</span>
-        <input id="name" name="name" type="text" autocomplete="name" maxlength="80" required>
-      </label>
-      <label class="field">
-        <span>เบอร์มือถือ</span>
-        <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="12" placeholder="08x-xxx-xxxx" required>
-      </label>
-      <label class="field">
-        <span>จังหวัดที่ติดตั้ง</span>
-        <select id="province" required><option value="">เลือกจังหวัด</option></select>
-      </label>
+      <div class="grid2">
+        <label class="ofield"><span>ชื่อ<i>*</i></span>
+          <input id="fname" type="text" autocomplete="given-name" maxlength="25" placeholder="ระบุชื่อ" required></label>
+        <label class="ofield"><span>นามสกุล<i>*</i></span>
+          <input id="lname" type="text" autocomplete="family-name" maxlength="25" placeholder="ระบุนามสกุล" required></label>
+        <label class="ofield"><span>เบอร์โทรศัพท์<i>*</i></span>
+          <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="ระบุเบอร์โทรศัพท์" required></label>
+        <label class="ofield"><span>เบอร์โทรศัพท์อื่นๆ (ถ้ามี)</span>
+          <input id="phone2" type="tel" inputmode="numeric" maxlength="10" placeholder="ระบุเบอร์โทรศัพท์อื่นๆ (ถ้ามี)"></label>
+        <label class="ofield full"><span>จังหวัดที่ติดตั้ง<i>*</i></span>
+          <select id="province" required><option value="">เลือกจังหวัด</option></select></label>
+      </div>
 
-      <div class="field shop">
-        <span>ร้านที่แนะนำ</span>
+      <h3 class="sec">ร้านที่แนะนำ (ถ้ามี)</h3>
+      <p class="sec-sub">ถ้ามีร้านตัวแทนทรูแนะนำมา ค้นหาชื่อร้านแล้วแตะเลือกได้เลย</p>
+      <div class="ofield shop"><span>ชื่อร้านที่แนะนำ</span>
         <div id="shopPicked" class="picked" hidden>
           <div><strong id="shopPickedName"></strong><small id="shopPickedMeta"></small></div>
           <button type="button" id="shopClear" aria-label="เปลี่ยนร้าน">เปลี่ยน</button>
@@ -51,11 +48,12 @@
         <div id="shopSearchBox">
           <input id="shopSearch" type="search" maxlength="60" placeholder="พิมพ์ชื่อร้าน หรือรหัส 4 หลัก" autocomplete="off" enterkeyhint="search">
           <ul id="shopResults" class="results" hidden></ul>
-          <small class="hint">พิมพ์บางส่วนของชื่อร้านแล้วแตะเลือกจากรายการ</small>
         </div>
       </div>
 
       <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+
+      <p class="notice" id="notice"></p>
 
       <label class="consent">
         <input id="consent" type="checkbox">
@@ -63,7 +61,10 @@
       </label>
 
       <p id="formError" class="error" role="alert" hidden></p>
-      <button id="submitBtn" type="submit" class="cta">ส่งข้อมูล ให้ทรูโทรหาฉัน</button>
+      <div class="btns">
+        <a class="btn-ghost" id="homeBtn" href="https://www.true.th/trueonline" rel="noopener">กลับหน้าหลัก</a>
+        <button id="submitBtn" type="submit" class="cta">ยืนยัน</button>
+      </div>
     </form>
   </section>
 
@@ -79,7 +80,7 @@
       </div>
       <div id="okIcon" class="ok-icon" hidden>✓</div>
 
-      <h2 id="doneTitle">เซลทรูจะโทรหาคุณภายใน</h2>
+      <h2 id="doneTitle">เจ้าหน้าที่จะโทรหาคุณภายใน</h2>
       <p id="doneText" class="done-text">เตรียมรับสายได้เลย</p>
       <p class="lead-id">เลขที่คำขอ <b id="leadId">-</b></p>
       <p class="small">กรุณารอรับสายจากเจ้าหน้าที่ทรู</p>
@@ -89,7 +90,7 @@
 
   <footer class="foot">© True Corporation</footer>
 </main>
-<script src="config.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="config.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
