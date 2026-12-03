@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#e4002b">
+<title>ทรูออนไลน์ กรอกข้อมูลเพื่อให้เจ้าหน้าที่ติดต่อกลับ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="../styles.css?v=7">
+</head>
+<body data-form="online">
+<div class="topbar"><span class="tb-logo">true</span></div>
+<main class="wrap">
+
+  <!-- ===== ฟอร์ม ===== -->
+  <section id="formView" class="card">
+    <h1>ขอขอบคุณที่สนใจการให้บริการ</h1>
+    <div class="tol" aria-label="true online"><b>true</b><span>online</span></div>
+    <p class="lead-in">กรอกข้อมูลเพิ่มเติมเพื่อให้เจ้าหน้าที่ติดต่อกลับ</p>
+
+    <form id="leadForm" novalidate autocomplete="on">
+      <div class="grid2">
+        <label class="ofield"><span>ชื่อ<i>*</i></span>
+          <input id="fname" type="text" autocomplete="given-name" maxlength="25" placeholder="ระบุชื่อ" required></label>
+        <label class="ofield"><span>นามสกุล<i>*</i></span>
+          <input id="lname" type="text" autocomplete="family-name" maxlength="25" placeholder="ระบุนามสกุล" required></label>
+        <label class="ofield"><span>เบอร์โทรศัพท์<i>*</i></span>
+          <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="ระบุเบอร์โทรศัพท์" required></label>
+        <label class="ofield"><span>เบอร์โทรศัพท์อื่นๆ (ถ้ามี)</span>
+          <input id="phone2" type="tel" inputmode="numeric" maxlength="10" placeholder="ระบุเบอร์โทรศัพท์อื่นๆ (ถ้ามี)"></label>
+        <label class="ofield full"><span>จังหวัดที่ติดตั้ง<i>*</i></span>
+          <select id="province" required><option value="">เลือกจังหวัด</option></select></label>
+      </div>
+
+      <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+
+      <p class="notice" id="notice"></p>
+
+      <label class="consent">
+        <input id="consent" type="checkbox">
+        <span>ยินยอมให้ทรูและบริษัทในเครือ ใช้ชื่อและเบอร์โทรนี้ เพื่อติดต่อกลับเรื่องบริการที่สนใจ <a id="privacyLink" href="#" target="_blank" rel="noopener" hidden>นโยบายความเป็นส่วนตัว</a></span>
+      </label>
+
+      <p id="formError" class="error" role="alert" hidden></p>
+      <div class="btns">
+        <a class="btn-ghost" id="homeBtn" href="https://www.true.th/trueonline" rel="noopener">กลับหน้าหลัก</a>
+        <button id="submitBtn" type="submit" class="cta">ยืนยัน</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ===== หลังส่ง ===== -->
+  <section id="doneView" hidden>
+    <div class="card done">
+      <div id="timerBox" class="timer" hidden>
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="track" cx="60" cy="60" r="52"/>
+          <circle id="ring" class="ring" cx="60" cy="60" r="52"/>
+        </svg>
+        <div class="time"><b id="mmss">30:00</b><small>นาที</small></div>
+      </div>
+      <div id="okIcon" class="ok-icon" hidden>✓</div>
+
+      <h2 id="doneTitle">เจ้าหน้าที่จะโทรหาคุณภายใน</h2>
+      <p id="doneText" class="done-text">เตรียมรับสายได้เลย</p>
+      <p class="lead-id">เลขที่คำขอ <b id="leadId">-</b></p>
+      <p class="small">กรุณารอรับสายจากเจ้าหน้าที่ทรู</p>
+    </div>
+    <button type="button" id="newLead" class="link">กรอกข้อมูลใหม่</button>
+  </section>
+
+  <footer class="foot">© True Corporation</footer>
+</main>
+<script src="../config.js?v=7"></script>
+<script src="infu-config.js?v=1"></script>
+<script src="../app.js?v=8"></script>
+</body>
+</html>
