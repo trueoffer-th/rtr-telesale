@@ -35,7 +35,7 @@
 
   /* ---------- shop search: รายชื่อร้านเป็นไฟล์ shops.json บน GitHub Pages (โหลดครั้งเดียวตอนเปิดหน้า ค้นในเครื่อง) ---------- */
   var BASE = (document.currentScript && document.currentScript.src || location.href).replace(/[^\/]*(\?.*)?$/, '');
-  var SHOPS = null, picked = null;
+  var SHOPS = null, picked = null, anyProv = false; // anyProv = ลูกค้ากดค้นร้านจากจังหวัดอื่น (แนะนำแล้วติดตั้งข้ามจังหวัด)
   function norm(t) { return String(t || '').toLowerCase().replace(/[\s.\-_'"()]/g, ''); }
   function fromApi() { // สำรอง: ถ้าไม่มีไฟล์ shops.json ดึงจากระบบแทน (ช้ากว่า ~2 วิ)
     return fetch(API + '?action=shops').then(function (r) { return r.json(); }).then(function (j) {
@@ -51,27 +51,37 @@
 
   function shopMeta(s) { return [s.d, s.p].filter(Boolean).join(' · ') + ' · รหัส ' + s.c; }
   function pickShop(s) {
+    var prov0 = $('province').value;
     picked = s;
+    picked.cross = !!(prov0 && s.p && s.p !== prov0); // ร้านอยู่คนละจังหวัดกับที่ติดตั้ง
     $('shopPickedName').textContent = s.n;
-    $('shopPickedMeta').textContent = shopMeta(s);
+    $('shopPickedMeta').textContent = shopMeta(s) + (picked.cross ? ' · ร้านต่างจังหวัด' : '');
     $('shopPicked').hidden = false; $('shopSearchBox').hidden = true; $('shopResults').hidden = true;
-    var sel = $('province'); if (sel && !sel.value && s.p) sel.value = s.p;
+    var sel = $('province'); if (sel && s.p && !sel.value) { sel.value = s.p; } // ยังไม่เลือกจังหวัด → ตั้งจังหวัดตามร้าน
+    shopHint();
     if (!$('formError').hidden) showError('');
     track('shop_pick', { shop: s.c });
   }
   $('shopClear').addEventListener('click', function () {
-    picked = null;
+    picked = null; anyProv = false; shopHint();
     $('shopPicked').hidden = true; $('shopSearchBox').hidden = false;
     $('shopSearch').value = ''; $('shopSearch').focus();
   });
   var lastResults = [];
+  // ร้านผูกกับจังหวัด: เลือกจังหวัดแล้ว → ค้นเฉพาะร้านในจังหวัดนั้น · ยังไม่เลือก → ค้นทุกจังหวัด แล้วตั้งจังหวัดตามร้านที่เลือก
+  function shopHint() {
+    var prov = $('province').value;
+    $('shopSearch').placeholder = prov && !anyProv ? 'ค้นร้านใน' + prov + ' (ชื่อร้าน หรือรหัส 4 หลัก)' : 'พิมพ์ชื่อร้าน หรือรหัส 4 หลัก (ทุกจังหวัด)';
+  }
   function renderResults(raw) {
     var box = $('shopResults'), q = norm(raw);
     if (!q) { box.hidden = true; return; }
     if (!SHOPS) { box.innerHTML = '<li class="none">กำลังโหลดรายชื่อร้าน…</li>'; box.hidden = false; return; }
     var prov = $('province').value, digits = /^\d+$/.test(q), hits = [];
     for (var i = 0; i < SHOPS.length; i++) {
-      var s = SHOPS[i], at = digits ? (s.c.indexOf(q) === 0 ? 0 : -1) : s.k.indexOf(q);
+      var s = SHOPS[i];
+      if (prov && !anyProv && s.p !== prov) continue;
+      var at = digits ? (s.c.indexOf(q) === 0 ? 0 : -1) : s.k.indexOf(q);
       if (at < 0) continue;
       hits.push({ s: s, r: (prov && s.p !== prov ? 2 : 0) + (at === 0 ? 0 : 1) });
     }
@@ -79,14 +89,31 @@
     lastResults = hits.slice(0, 8).map(function (h) { return h.s; });
     box.innerHTML = lastResults.length
       ? lastResults.map(function (s, i) { return '<li data-i="' + i + '">' + esc(s.n) + '<small>' + esc(shopMeta(s)) + '</small></li>'; }).join('')
-      : '<li class="none">' + (digits && q.length < 4 ? 'พิมพ์รหัสให้ครบ 4 หลัก' : 'ไม่พบร้านนี้ ลองพิมพ์ชื่อให้สั้นลง หรือดูชื่อร้านบนป้าย') + '</li>';
+      : '<li class="none">' + (digits && q.length < 4 ? 'พิมพ์รหัสให้ครบ 4 หลัก'
+        : 'ไม่พบร้านนี้' + (prov && !anyProv ? 'ใน' + esc(prov) + ' ลองพิมพ์ชื่อให้สั้นลง หรือค้นจากจังหวัดอื่นด้านล่าง' : ' ลองพิมพ์ชื่อให้สั้นลง หรือดูชื่อร้านบนป้าย')) + '</li>';
+    // ปุ่มท้ายรายการ: สลับค้นร้านจากจังหวัดอื่น / กลับมาค้นเฉพาะจังหวัดที่ติดตั้ง
+    if (prov) box.innerHTML += anyProv
+      ? '<li class="more" data-more="0">← ค้นเฉพาะร้านใน' + esc(prov) + '</li>'
+      : '<li class="more" data-more="1">ร้านที่แนะนำอยู่จังหวัดอื่น? แตะเพื่อค้นทุกจังหวัด</li>';
     box.hidden = false;
   }
   $('shopSearch').addEventListener('input', function (e) { renderResults(e.target.value); });
   $('shopSearch').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (lastResults.length === 1) pickShop(lastResults[0]); } });
-  $('province').addEventListener('change', function () { if ($('shopSearch').value) renderResults($('shopSearch').value); });
+  $('province').addEventListener('change', function () {
+    var prov = $('province').value;
+    anyProv = false;
+    if (picked && prov && picked.p !== prov && !picked.cross) { // เปลี่ยนจังหวัดแล้วร้านเดิมไม่ได้อยู่จังหวัดนี้ → ล้างร้าน ให้เลือกใหม่ (ยกเว้นตั้งใจเลือกร้านต่างจังหวัด)
+      picked = null;
+      $('shopPicked').hidden = true; $('shopSearchBox').hidden = false; $('shopSearch').value = '';
+    }
+    if (picked) { picked.cross = !!(prov && picked.p !== prov); $('shopPickedMeta').textContent = shopMeta(picked) + (picked.cross ? ' · ร้านต่างจังหวัด' : ''); }
+    shopHint();
+    if ($('shopSearch').value) renderResults($('shopSearch').value);
+  });
   $('shopResults').addEventListener('click', function (e) {
-    var li = e.target.closest('li'); if (!li || li.dataset.i == null) return;
+    var li = e.target.closest('li'); if (!li) return;
+    if (li.dataset.more != null) { anyProv = li.dataset.more === '1'; shopHint(); renderResults($('shopSearch').value); $('shopSearch').focus(); return; }
+    if (li.dataset.i == null) return;
     pickShop(lastResults[Number(li.dataset.i)]);
   });
   var pre = (params.get('s') || params.get('shop') || '').replace(/\D/g, '');
@@ -225,8 +252,8 @@
 
   $('newLead').addEventListener('click', function () {
     store(STORE_KEY, null); lead = null; clearInterval(tick); clearInterval(poll);
-    $('leadForm').reset(); picked = null;
-    $('shopPicked').hidden = true; $('shopSearchBox').hidden = false;
+    $('leadForm').reset(); picked = null; anyProv = false;
+    $('shopPicked').hidden = true; $('shopSearchBox').hidden = false; shopHint();
     $('doneView').hidden = true; $('formView').hidden = false;
   });
 
