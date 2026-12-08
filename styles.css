@@ -69,3 +69,4 @@ input[type=search]{-webkit-appearance:none;appearance:none}
 .link{display:block;margin:0 auto;border:0;background:none;color:var(--mut);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
 .foot{text-align:center;color:#9ca3af;font-size:12px;margin-top:24px}
 @media (prefers-reduced-motion:reduce){.timer .ring{transition:none}}
+.banner{display:block;width:calc(100% + 36px);max-width:none;height:auto;margin:-26px -18px 20px;border-radius:16px 16px 0 0}
