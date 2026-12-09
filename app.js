@@ -107,6 +107,7 @@
 
   $('leadForm').addEventListener('submit', function (e) {
     e.preventDefault();
+    var has = function (id) { return !!document.getElementById(id); };
     var fn = $('fname').value.trim(), ln = $('lname').value.trim(), p2 = $('phone2').value.replace(/\D/g, '');
     var data = {
       action: 'lead', sid: sid, src: src, form: 'online', channel: channel,
@@ -117,11 +118,11 @@
       consent: $('consent').checked,
       website: $('website').value
     };
-    if (!fn) { $('fname').focus(); return showError('กรุณาระบุชื่อ'); }
-    if (!ln) { $('lname').focus(); return showError('กรุณาระบุนามสกุล'); }
+    if (fn.length < 2) { $('fname').focus(); return showError('กรุณาระบุชื่อ'); }
+    if (!ln && has('lname')) { $('lname').focus(); return showError('กรุณาระบุนามสกุล'); }
     if (!/^0\d{9}$/.test(data.phone)) { $('phone').focus(); return showError('กรุณาระบุเบอร์โทรศัพท์ 10 หลัก'); }
     if (p2 && !/^0\d{8,9}$/.test(p2)) { $('phone2').focus(); return showError('เบอร์โทรศัพท์อื่นไม่ถูกต้อง (หรือเว้นว่างไว้)'); }
-    if (!data.province) return showError('กรุณาเลือกจังหวัดที่ติดตั้ง');
+    if (!data.province && has('province')) return showError('กรุณาเลือกจังหวัดที่ติดตั้ง');
     if (!data.consent) return showError('กรุณาติ๊กยินยอมให้ติดต่อกลับ');
     if (!API) return showError('ระบบยังไม่พร้อม กรุณาลองใหม่ภายหลัง');
     track('submit');

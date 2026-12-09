@@ -28,15 +28,9 @@
     <form id="leadForm" novalidate autocomplete="on">
       <div class="grid2">
         <label class="ofield"><span>ชื่อ<i>*</i></span>
-          <input id="fname" type="text" autocomplete="given-name" maxlength="25" placeholder="ระบุชื่อ" required></label>
-        <label class="ofield"><span>นามสกุล<i>*</i></span>
-          <input id="lname" type="text" autocomplete="family-name" maxlength="25" placeholder="ระบุนามสกุล" required></label>
+          <input id="fname" type="text" autocomplete="name" maxlength="50" placeholder="ระบุชื่อ" required></label>
         <label class="ofield"><span>เบอร์โทรศัพท์<i>*</i></span>
           <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="ระบุเบอร์โทรศัพท์" required></label>
-        <label class="ofield"><span>เบอร์โทรศัพท์อื่นๆ (ถ้ามี)</span>
-          <input id="phone2" type="tel" inputmode="numeric" maxlength="10" placeholder="ระบุเบอร์โทรศัพท์อื่นๆ (ถ้ามี)"></label>
-        <label class="ofield full"><span>จังหวัดที่ติดตั้ง<i>*</i></span>
-          <select id="province" required><option value="">เลือกจังหวัด</option></select></label>
       </div>
 
       <h3 class="sec">ร้านที่แนะนำ (ถ้ามี)</h3>
@@ -92,6 +86,6 @@
   <footer class="foot">© True Corporation</footer>
 </main>
 <script src="config.js?v=7"></script>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
