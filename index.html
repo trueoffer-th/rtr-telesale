@@ -33,6 +33,8 @@
           <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="ระบุเบอร์โทรศัพท์" required></label>
       </div>
 
+      <!-- ช่องร้านที่แนะนำ: ซ่อนชั่วคราว (ลบ hidden ออกเพื่อเปิดกลับ) · ลิงก์ ?s=รหัสร้าน ยังนับร้านให้อัตโนมัติ -->
+      <div id="shopSec" hidden>
       <h3 class="sec">ร้านที่แนะนำ (ถ้ามี)</h3>
       <p class="sec-sub">ถ้ามีร้านตัวแทนทรูแนะนำมา ค้นหาชื่อร้านแล้วแตะเลือกได้เลย</p>
       <div class="ofield shop"><span>ชื่อร้านที่แนะนำ</span>
@@ -44,6 +46,7 @@
           <input id="shopSearch" type="search" maxlength="60" placeholder="พิมพ์ชื่อร้าน หรือรหัส 4 หลัก" autocomplete="off" enterkeyhint="search">
           <ul id="shopResults" class="results" hidden></ul>
         </div>
+      </div>
       </div>
 
       <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
